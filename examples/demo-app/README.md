@@ -110,3 +110,28 @@ The demo app enables the experimental Zarr layer by default. To hide Zarr from *
 ```
 
 Runtime configuration overrides the demo defaults before the app starts. Existing Zarr layers in saved maps can still render; this flag controls the UI for adding layers. See the [Zarr layer guide](../../docs/user-guides/c-types-of-layers/s-zarr-layer.md) for usage and library configuration.
+
+#### Planetary Explorer (experimental preview)
+
+The planetary-maps branch adds **Moon (preview)** and **Mars (preview)** to the
+existing **Base map → Map style** selector. Start with an empty map, select a
+planetary style, and zoom or pan to explore the surface. Earth styles remain
+available, and no Mapbox token is needed for these two raster sources.
+
+The imagery is provided by [OpenPlanetaryMap's Moon v0.1](https://openplanetarymap.org/basemaps/moon/opm-moon-basemap-v0-1/)
+and [Mars v0.2](https://openplanetarymap.org/basemaps/mars/opm-mars-basemap-v0-2/)
+XYZ raster services. The preview uses 256 px tiles through zoom 8 and allows
+overzooming; availability and detail depend on the external provider. Runtime
+configuration can override a planetary style by ID or replace all styles
+as before.
+
+This milestone intentionally reuses kepler.gl's existing Web Mercator rendering
+pipeline. It is **not** a planetary coordinate reference system: polar regions
+are truncated, and Earth-based distances, areas, elevations, and globe geometry
+are not scientifically valid on the Moon or Mars. Loaded Earth datasets are
+not transformed or separated automatically. Do not use the preview for
+scientific measurements or mix datasets from different celestial bodies.
+
+Next milestones: body-specific dataset metadata and validation, appropriate
+coordinate reference systems and measurements, and correlation analysis with
+explicit spatial/temporal alignment.

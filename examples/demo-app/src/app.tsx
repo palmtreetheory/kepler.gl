@@ -28,6 +28,7 @@ import {replacePanelHeader} from './factories/panel-header';
 import {CLOUD_PROVIDERS_CONFIGURATION, DEFAULT_FEATURE_FLAGS} from './constants/default-settings';
 import {messages} from './constants/localization';
 import {getRuntimeConfig} from './utils/runtime-config';
+import {getDemoMapStyleProps, getPlanetaryPreviewBody} from './utils/planetary-basemaps';
 
 import {
   loadRemoteMap,
@@ -153,6 +154,13 @@ const StyledVerticalResizeHandle = styled(PanelResizeHandle)`
   }
 `;
 
+const PlanetaryPreviewNotice = styled.div`
+  padding: 8px 12px;
+  background: ${props => props.theme.sidePanelBg};
+  color: ${props => props.theme.textColor};
+  font-size: 12px;
+`;
+
 const App = props => {
   const [showBanner, toggleShowBanner] = useState(false);
   const {id, provider} = useParams();
@@ -173,6 +181,10 @@ const App = props => {
 
   const isAiAssistantPanelOpen = useSelector(
     state => state?.demo?.keplerGl?.map?.uiState.mapControls.aiAssistant?.active
+  );
+
+  const planetaryPreviewBody = useSelector(state =>
+    getPlanetaryPreviewBody(state?.demo?.keplerGl?.map?.mapStyle?.styleType)
   );
 
   const prevQueryRef = useRef<{
@@ -943,26 +955,29 @@ const App = props => {
               <Panel defaultSize={isAiAssistantPanelOpen ? 70 : 100}>
                 <PanelGroup direction="vertical">
                   <Panel defaultSize={isSqlPanelOpen ? 60 : 100}>
-                    <div ref={mapContainerRef} style={{width: '100%', height: '100%'}}>
-                      <KeplerGl
-                        mapboxApiAccessToken={CLOUD_PROVIDERS_CONFIGURATION.MAPBOX_TOKEN}
-                        id="map"
-                        getState={keplerGlGetState}
-                        width={mapDimensions.width}
-                        height={mapDimensions.height}
-                        cloudProviders={CLOUD_PROVIDERS}
-                        localeMessages={messages}
-                        onExportToCloudSuccess={onExportFileSuccess}
-                        onLoadCloudMapSuccess={onLoadCloudMapSuccess}
-                        featureFlags={DEFAULT_FEATURE_FLAGS}
-                        onViewStateChange={onViewStateChange}
-                        {...(Array.isArray(runtime.mapStyles)
-                          ? {
-                              mapStyles: runtime.mapStyles,
-                              mapStylesReplaceDefault: Boolean(runtime.mapStylesReplaceDefault)
-                            }
-                          : {})}
-                      />
+                    <div style={{display: 'flex', flexDirection: 'column', height: '100%'}}>
+                      {planetaryPreviewBody && (
+                        <PlanetaryPreviewNotice role="status">
+                          {planetaryPreviewBody} preview: imagery only. Existing datasets are not
+                          converted; Earth-based measurements and terrain are not valid here.
+                        </PlanetaryPreviewNotice>
+                      )}
+                      <div ref={mapContainerRef} style={{width: '100%', flex: 1, minHeight: 0}}>
+                        <KeplerGl
+                          mapboxApiAccessToken={CLOUD_PROVIDERS_CONFIGURATION.MAPBOX_TOKEN}
+                          id="map"
+                          getState={keplerGlGetState}
+                          width={mapDimensions.width}
+                          height={mapDimensions.height}
+                          cloudProviders={CLOUD_PROVIDERS}
+                          localeMessages={messages}
+                          onExportToCloudSuccess={onExportFileSuccess}
+                          onLoadCloudMapSuccess={onLoadCloudMapSuccess}
+                          featureFlags={DEFAULT_FEATURE_FLAGS}
+                          onViewStateChange={onViewStateChange}
+                          {...getDemoMapStyleProps(runtime)}
+                        />
+                      </div>
                     </div>
                   </Panel>
 
