@@ -22,6 +22,7 @@ import {SqlPanel} from '@kepler.gl/duckdb/components';
 import Banner from './components/banner';
 import Announcement, {FormLink} from './components/announcement';
 import AssistantApiKeyHelp from './components/assistant-api-key-help';
+import PlanetaryNavigation, {PlanetaryMapViewport} from './components/planetary-navigation';
 import {replaceLoadDataModal} from './factories/load-data-modal';
 import {replaceMapControl} from './factories/map-control';
 import {replacePanelHeader} from './factories/panel-header';
@@ -42,7 +43,9 @@ import {
   addDataToMap,
   replaceDataInMap,
   toggleMapControl,
-  toggleModal
+  toggleModal,
+  mapStyleChange,
+  wrapTo
 } from '@kepler.gl/actions';
 import {CLOUD_PROVIDERS} from './cloud-providers';
 import {relayHuggingFaceLogin} from './cloud-providers/hugging-face/hugging-face-login';
@@ -154,13 +157,6 @@ const StyledVerticalResizeHandle = styled(PanelResizeHandle)`
   }
 `;
 
-const PlanetaryPreviewNotice = styled.div`
-  padding: 8px 12px;
-  background: ${props => props.theme.sidePanelBg};
-  color: ${props => props.theme.textColor};
-  font-size: 12px;
-`;
-
 const App = props => {
   const [showBanner, toggleShowBanner] = useState(false);
   const {id, provider} = useParams();
@@ -183,8 +179,11 @@ const App = props => {
     state => state?.demo?.keplerGl?.map?.uiState.mapControls.aiAssistant?.active
   );
 
-  const planetaryPreviewBody = useSelector(state =>
-    getPlanetaryPreviewBody(state?.demo?.keplerGl?.map?.mapStyle?.styleType)
+  const activeMapStyle = useSelector(state => state?.demo?.keplerGl?.map?.mapStyle);
+  const planetaryPreviewBody = getPlanetaryPreviewBody(activeMapStyle?.styleType);
+  const onPlanetaryStyleChange = useCallback(
+    (styleId: string) => dispatch(wrapTo('map', mapStyleChange(styleId))),
+    [dispatch]
   );
 
   const prevQueryRef = useRef<{
@@ -956,13 +955,14 @@ const App = props => {
                 <PanelGroup direction="vertical">
                   <Panel defaultSize={isSqlPanelOpen ? 60 : 100}>
                     <div style={{display: 'flex', flexDirection: 'column', height: '100%'}}>
-                      {planetaryPreviewBody && (
-                        <PlanetaryPreviewNotice role="status">
-                          {planetaryPreviewBody} preview: imagery only. Existing datasets are not
-                          converted; Earth-based measurements and terrain are not valid here.
-                        </PlanetaryPreviewNotice>
-                      )}
-                      <div ref={mapContainerRef} style={{width: '100%', flex: 1, minHeight: 0}}>
+                      <PlanetaryNavigation
+                        mapStyle={activeMapStyle}
+                        onStyleChange={onPlanetaryStyleChange}
+                      />
+                      <PlanetaryMapViewport
+                        ref={mapContainerRef}
+                        $planetaryPreview={Boolean(planetaryPreviewBody)}
+                      >
                         <KeplerGl
                           mapboxApiAccessToken={CLOUD_PROVIDERS_CONFIGURATION.MAPBOX_TOKEN}
                           id="map"
@@ -977,7 +977,7 @@ const App = props => {
                           onViewStateChange={onViewStateChange}
                           {...getDemoMapStyleProps(runtime)}
                         />
-                      </div>
+                      </PlanetaryMapViewport>
                     </div>
                   </Panel>
 

@@ -76,3 +76,35 @@ export function getDemoMapStyleProps(runtime = {}) {
 export function getPlanetaryPreviewBody(styleId) {
   return PLANETARY_BASEMAPS.find(({id}) => id === styleId)?.body;
 }
+
+/**
+ * Resolve navigation targets from the styles currently registered in KeplerGl.
+ * Prefer the last Earth style, then the default, then an available fallback.
+ * Never offer a planetary style excluded by a host's runtime configuration.
+ */
+export function getPlanetaryNavigation({
+  styleType,
+  mapStyles = {},
+  previousEarthStyle,
+  defaultEarthStyle
+}) {
+  const available = Object.keys(mapStyles);
+  const isEarthStyle = id => available.includes(id) && !getPlanetaryPreviewBody(id);
+  const earthStyle = [styleType, previousEarthStyle, defaultEarthStyle, ...available].find(
+    isEarthStyle
+  );
+  const planetaryOptions = PLANETARY_BASEMAPS.filter(({id}) => available.includes(id)).map(
+    ({id, body}) => ({
+      label: body,
+      styleId: id,
+      active: styleType === id
+    })
+  );
+
+  if (!planetaryOptions.length) return [];
+
+  return [
+    ...(earthStyle ? [{label: 'Earth', styleId: earthStyle, active: isEarthStyle(styleType)}] : []),
+    ...planetaryOptions
+  ];
+}

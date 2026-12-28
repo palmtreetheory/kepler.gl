@@ -113,10 +113,13 @@ Runtime configuration overrides the demo defaults before the app starts. Existin
 
 #### Planetary Explorer (experimental preview)
 
-The planetary-maps branch adds **Moon (preview)** and **Mars (preview)** to the
-existing **Base map → Map style** selector. Start with an empty map, select a
-planetary style, and zoom or pan to explore the surface. Earth styles remain
-available, and no Mapbox token is needed for these two raster sources.
+The planetary-maps branch adds a **Planetary Explorer** navigation bar above
+the map with Earth, Moon, and Mars options. Start with an empty map, select a
+body, and zoom or pan to explore the surface. Returning to Earth restores the
+last available Earth style. The original **Base map → Map style** selector
+remains synchronized with the navigation bar. Earth styles remain available,
+and no Mapbox token is needed for the planetary raster sources. The Earth
+distance scale is hidden while either planetary preview is active.
 
 The imagery is provided by [OpenPlanetaryMap's Moon v0.1](https://openplanetarymap.org/basemaps/moon/opm-moon-basemap-v0-1/)
 and [Mars v0.2](https://openplanetarymap.org/basemaps/mars/opm-mars-basemap-v0-2/)
